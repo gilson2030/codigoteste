@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz • Regra de Três Simples</title>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+    :root{
+      --bg: #081120;
+      --bg-soft: #0f1b31;
+      --card: rgba(255,255,255,0.06);
+      --card-strong: rgba(255,255,255,0.08);
+      --line: rgba(255,255,255,0.10);
+      --text: #eef4ff;
+      --muted: rgba(238,244,255,0.72);
+      --primary: #7c3aed;
+      --primary-2: #5b21b6;
+      --secondary: #f59e0b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --shadow: 0 20px 60px rgba(0,0,0,.38);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    body.light{
+      --bg: #eef3fb;
+      --bg-soft: #dbe6f8;
+      --card: rgba(255,255,255,0.84);
+      --card-strong: rgba(255,255,255,0.96);
+      --line: rgba(15,23,42,0.10);
+      --text: #10203a;
+      --muted: rgba(16,32,58,0.72);
+      --primary: #7c3aed;
+      --primary-2: #5b21b6;
+      --secondary: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 18px 40px rgba(31,41,55,.14);
+    }
+
+    *{ box-sizing:border-box; }
+
+    html, body{
+      margin:0;
+      min-height:100%;
+      font-family: "Montserrat", system-ui, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 10% 10%, rgba(124,58,237,.22), transparent 60%),
+        radial-gradient(700px 400px at 90% 10%, rgba(245,158,11,.18), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg-soft));
+    }
+
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    .themeBtn{
+      position:fixed;
+      top:16px;
+      right:16px;
+      z-index:100;
+      width:50px;
+      height:50px;
+      border:none;
+      border-radius:16px;
+      background:var(--card-strong);
+      color:var(--text);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      cursor:pointer;
+      font-size:20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:.2s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .themeBtn:hover{
+      transform: translateY(-2px);
+    }
+
+    .wrap{
+      width:min(1080px,100%);
+    }
+
+    .app{
+      width:100%;
+      border-radius:32px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .top{
+      padding:20px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      border-bottom:1px solid var(--line);
+      background: rgba(0,0,0,.08);
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      box-shadow: 0 10px 24px rgba(124,58,237,.30);
+      flex-shrink:0;
+    }
+
+    .title h1{
+      margin:0;
+      font-size:19px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+
+    .title p{
+      margin:4px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .qtotal{
+      font-weight:900;
+      color:var(--secondary);
+      font-size:15px;
+      white-space:nowrap;
+    }
+
+    .meta{
+      padding:14px 22px 18px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+    }
+
+    .metaRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+      font-size:13px;
+      font-weight:800;
+      color:var(--muted);
+    }
+
+    .userInfo{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .pill{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .bar{
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+
+    .bar > div{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      transition: width .35s ease;
+      border-radius:999px;
+    }
+
+    .screen{
+      min-height:650px;
+      padding:28px;
+    }
+
+    .introScreen{
+      background:
+        radial-gradient(700px 300px at 15% 10%, rgba(59,130,246,.18), transparent 60%),
+        radial-gradient(550px 250px at 85% 18%, rgba(245,158,11,.14), transparent 60%),
+        linear-gradient(135deg, rgba(124,58,237,.14), rgba(245,158,11,.10));
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:20px;
+      margin-bottom:22px;
+    }
+
+    .heroCard, .sideCard, .mainCard, .panel{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      backdrop-filter: blur(8px);
+    }
+
+    .heroCard{
+      padding:24px;
+    }
+
+    .badgeTop{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.05);
+      color:var(--secondary);
+      font-size:12px;
+      font-weight:900;
+      margin-bottom:16px;
+    }
+
+    .heroTitle{
+      margin:0 0 10px;
+      font-size:36px;
+      line-height:1.08;
+      font-weight:900;
+    }
+
+    .heroText{
+      margin:0;
+      color:var(--muted);
+      line-height:1.7;
+      font-size:14px;
+      font-weight:600;
+      max-width:680px;
+    }
+
+    .heroStats{
+      display:grid;
+      grid-template-columns: repeat(3,1fr);
+      gap:12px;
+      margin-top:20px;
+    }
+
+    .stat{
+      padding:16px;
+      border-radius:18px;
+      background: rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .stat strong{
+      display:block;
+      font-size:22px;
+      font-weight:900;
+      color:var(--secondary);
+      margin-bottom:5px;
+    }
+
+    .stat span{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .sideCards{
+      display:grid;
+      gap:14px;
+    }
+
+    .sideCard{
+      padding:16px;
+    }
+
+    .sideHead{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .iconBox{
+      width:40px;
+      height:40px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      background: rgba(245,158,11,.12);
+      border:1px solid rgba(245,158,11,.30);
+      flex-shrink:0;
+    }
+
+    .sideCard h3{
+      margin:0;
+      font-size:15px;
+      font-weight:900;
+    }
+
+    .sideCard p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:13px;
+      font-weight:600;
+    }
+
+    .mainCard{
+      padding:22px;
+      margin-top:10px;
+    }
+
+    .titleMain{
+      margin:0 0 8px;
+      font-size:28px;
+      font-weight:900;
+    }
+
+    .subMain{
+      margin:0 0 20px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+      font-weight:600;
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns: repeat(3,1fr);
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    .field label{
+      display:block;
+      margin:0 0 8px 4px;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:900;
+    }
+
+    .field input{
+      width:100%;
+      height:54px;
+      padding:0 16px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      outline:none;
+      font-family:inherit;
+      font-size:14px;
+      font-weight:700;
+      transition:.2s ease;
+    }
+
+    .field input:focus{
+      border-color: rgba(124,58,237,.65);
+      box-shadow: 0 0 0 4px rgba(124,58,237,.12);
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:12px 0 22px;
+    }
+
+    .chip{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .playRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .playHint{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .qCard{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:24px;
+    }
+
+    .qTop{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:900;
+    }
+
+    .qTag{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--secondary);
+    }
+
+    .question{
+      margin:12px 0 18px;
+      font-size:25px;
+      line-height:1.45;
+      font-weight:900;
+      color:var(--text);
+    }
+
+    .helper{
+      margin-bottom:14px;
+      color:var(--muted);
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .options{
+      display:grid;
+      gap:13px;
+    }
+
+    .option{
+      width:100%;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      text-align:left;
+      padding:15px;
+      border:none;
+      border-radius:18px;
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:var(--text);
+      cursor:pointer;
+      font-family:inherit;
+      transition:.2s ease;
+    }
+
+    .option:hover{
+      transform: translateY(-1px);
+      border-color: rgba(124,58,237,.55);
+      background: rgba(124,58,237,.08);
+    }
+
+    .option.selected{
+      border-color: rgba(124,58,237,.90);
+      background: rgba(124,58,237,.18);
+      box-shadow: 0 0 0 3px rgba(124,58,237,.10);
+    }
+
+    .letter{
+      width:42px;
+      height:42px;
+      min-width:42px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      background: rgba(245,158,11,.14);
+      color:var(--secondary);
+      border:1px solid rgba(245,158,11,.34);
+      font-size:15px;
+    }
+
+    .optionText{
+      font-size:15px;
+      line-height:1.5;
+      font-weight:800;
+    }
+
+    .actions{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:20px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      outline:none;
+      cursor:pointer;
+      padding:15px 24px;
+      border-radius:18px;
+      font-family:inherit;
+      font-size:15px;
+      font-weight:900;
+      transition:.2s ease;
+    }
+
+    .btn:hover{
+      transform: translateY(-1px);
+    }
+
+    .btnPrimary{
+      color:#fff;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      box-shadow: 0 14px 30px rgba(124,58,237,.26);
+    }
+
+    .btnGhost{
+      color:var(--text);
+      background: rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+
+    .btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .alert{
+      margin-bottom:16px;
+      padding:13px 15px;
+      border-radius:16px;
+      font-size:14px;
+      font-weight:900;
+      border:1px solid rgba(245,158,11,.34);
+      background: rgba(245,158,11,.12);
+      color:var(--secondary);
+    }
+
+    .resultGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:18px;
+    }
+
+    .panel{
+      padding:18px;
+    }
+
+    .panel h2{
+      margin:0 0 10px;
+      font-size:20px;
+      font-weight:900;
+    }
+
+    .score{
+      font-size:40px;
+      font-weight:900;
+      color:var(--secondary);
+      margin:8px 0 10px;
+    }
+
+    .muted{
+      color:var(--muted);
+      line-height:1.7;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .summaryGrid{
+      display:grid;
+      grid-template-columns: repeat(2,1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .summaryItem{
+      padding:14px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+    }
+
+    .summaryItem strong{
+      display:block;
+      font-size:22px;
+      font-weight:900;
+      color:var(--text);
+      margin-bottom:4px;
+    }
+
+    .summaryItem span{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .rankTitle{
+      margin:18px 0 10px;
+      font-size:14px;
+      font-weight:900;
+      color:var(--text);
+    }
+
+    .rankList{
+      list-style:none;
+      padding:0;
+      margin:0;
+      display:grid;
+      gap:8px;
+    }
+
+    .rankList li{
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:12px;
+      font-weight:800;
+      color:var(--muted);
+    }
+
+    .rankList strong{
+      color:var(--secondary);
+    }
+
+    .footer{
+      margin-top:18px;
+      padding-top:14px;
+      border-top:1px solid var(--line);
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    @media (max-width: 980px){
+      .hero, .resultGrid{
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px){
+      .formGrid, .heroStats, .summaryGrid{
+        grid-template-columns:1fr;
+      }
+
+      .question{
+        font-size:22px;
+      }
+    }
+
+    @media (max-width: 560px){
+      body{
+        padding:12px;
+      }
+
+      .screen{
+        padding:18px;
+      }
+
+      .top, .meta{
+        padding-left:16px;
+        padding-right:16px;
+      }
+
+      .heroTitle{
+        font-size:28px;
+      }
+
+      .actions,
+      .playRow{
+        flex-direction:column;
+        align-items:stretch;
+      }
+
+      .actions .btn,
+      .playRow .btn{
+        width:100%;
+      }
+
+      .question{
+        font-size:20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="themeBtn" id="themeBtn" title="Alternar tema">🌙</button>
+
+  <div class="wrap">
+    <div class="app">
+      <div class="top">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="title">
+            <h1>Quiz • Matemática (Regra de Três Simples)</h1>
+            <p>Direta e inversamente proporcional</p>
+          </div>
+        </div>
+        <div class="qtotal"><span id="totalQuestions">15</span> questões</div>
+      </div>
+
+      <div class="meta">
+        <div class="metaRow">
+          <div class="userInfo" id="userInfo"></div>
+          <div id="progressText">0 / 15</div>
+        </div>
+        <div class="bar">
+          <div id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="screen introScreen" id="screen"></div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        tag:"Impressão",
+        q:"Uma gráfica cobra de acordo com a quantidade de páginas impressas. Se 20 páginas custam R$ 15,00, quanto custarão 60 páginas?",
+        options:["R$ 30,00","R$ 40,00","R$ 45,00","R$ 50,00"],
+        answer:2
+      },
+      {
+        tag:"Velocidade e tempo",
+        q:"Um carro, mantendo velocidade constante, percorre um trajeto em 6 horas a 80 km/h. Se a velocidade aumentar para 120 km/h, em quanto tempo fará o mesmo trajeto?",
+        options:["3 horas","4 horas","5 horas","6 horas"],
+        answer:1
+      },
+      {
+        tag:"Receita",
+        q:"Para fazer um bolo, são necessários 3 copos de leite para 12 xícaras de farinha. Quantos copos de leite serão necessários para 20 xícaras de farinha?",
+        options:["4","5","6","7"],
+        answer:1
+      },
+      {
+        tag:"Funcionários",
+        q:"Uma obra é concluída por 8 trabalhadores em 15 dias. Se a equipe aumentar para 12 trabalhadores, em quantos dias a obra será concluída, mantendo o mesmo ritmo?",
+        options:["8 dias","10 dias","12 dias","14 dias"],
+        answer:1
+      },
+      {
+        tag:"Combustível",
+        q:"Um carro percorre 210 km com 15 litros de combustível. Quantos litros serão necessários para percorrer 350 km, nas mesmas condições?",
+        options:["20","22","25","30"],
+        answer:2
+      },
+      {
+        tag:"Torneiras",
+        q:"Uma caixa d’água é enchida por 2 torneiras em 6 horas. Se forem abertas 3 torneiras iguais, em quanto tempo a caixa será enchida?",
+        options:["3 horas","4 horas","5 horas","6 horas"],
+        answer:1
+      },
+      {
+        tag:"Tecido",
+        q:"Uma costureira usa 4 metros de tecido para fazer 2 vestidos. Quantos metros serão necessários para fazer 7 vestidos?",
+        options:["10","12","14","16"],
+        answer:2
+      },
+      {
+        tag:"Produção",
+        q:"Uma máquina produz 240 peças em 6 horas. Quantas peças essa mesma máquina produzirá em 9 horas?",
+        options:["300","320","340","360"],
+        answer:3
+      },
+      {
+        tag:"Operários",
+        q:"15 operários constroem um muro em 18 dias. Se apenas 10 operários realizarem o mesmo trabalho, em quantos dias o muro ficará pronto?",
+        options:["20","24","27","30"],
+        answer:2
+      },
+      {
+        tag:"Suco",
+        q:"Para preparar 5 litros de suco, são usados 2 pacotes de pó. Quantos pacotes serão necessários para preparar 17,5 litros?",
+        options:["5","6","7","8"],
+        answer:2
+      },
+      {
+        tag:"Digitação",
+        q:"Uma digitadora leva 3 horas para digitar 24 páginas. Mantendo o mesmo ritmo, quanto tempo levará para digitar 40 páginas?",
+        options:["4 horas","5 horas","6 horas","7 horas"],
+        answer:1
+      },
+      {
+        tag:"Caminhões",
+        q:"6 caminhões transportam uma carga em 10 viagens. Se forem usados 12 caminhões iguais, quantas viagens serão necessárias para transportar a mesma carga?",
+        options:["4","5","6","8"],
+        answer:1
+      },
+      {
+        tag:"Salário por hora",
+        q:"Um trabalhador recebe R$ 72,00 por 6 horas de serviço. Quanto receberá por 9 horas?",
+        options:["R$ 96,00","R$ 102,00","R$ 108,00","R$ 120,00"],
+        answer:2
+      },
+      {
+        tag:"Plantação",
+        q:"4 máquinas colhem uma plantação em 15 dias. Se forem usadas 5 máquinas iguais, em quantos dias a colheita será concluída?",
+        options:["10","11","12","13"],
+        answer:2
+      },
+      {
+        tag:"Venda de frutas",
+        q:"Se 8 caixas de frutas pesam 56 kg, qual será o peso de 15 caixas iguais?",
+        options:["90 kg","95 kg","100 kg","105 kg"],
+        answer:3
+      }
+    ];
+
+    const letters = ["A", "B", "C", "D"];
+    const screen = document.getElementById("screen");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const userInfo = document.getElementById("userInfo");
+    const themeBtn = document.getElementById("themeBtn");
+    const totalQuestions = document.getElementById("totalQuestions");
+
+    totalQuestions.textContent = questions.length;
+
+    let current = 0;
+    let answers = Array(questions.length).fill(null);
+    let profile = { aluno:"", professor:"", disciplina:"" };
+    let stage = "intro";
+    let chart = null;
+
+    const RANK_KEY = "quiz_regra_tres_rank_v2";
+    const THEME_KEY = "quiz_regra_tres_theme_v2";
+
+    function esc(str){
+      return String(str || "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function setTheme(mode){
+      document.body.classList.toggle("light", mode === "light");
+      themeBtn.textContent = mode === "light" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, mode);
+    }
+
+    function toggleTheme(){
+      const currentTheme = localStorage.getItem(THEME_KEY) || "dark";
+      setTheme(currentTheme === "dark" ? "light" : "dark");
+    }
+
+    themeBtn.addEventListener("click", toggleTheme);
+    setTheme(localStorage.getItem(THEME_KEY) || "dark");
+
+    function answeredCount(){
+      return answers.filter(a => a !== null).length;
+    }
+
+    function updateHeader(){
+      let progressValue = 0;
+
+      if(stage === "intro"){
+        progressValue = 0;
+      } else if(stage === "quiz"){
+        progressValue = answeredCount();
+      } else if(stage === "result"){
+        progressValue = questions.length;
+      }
+
+      progressText.textContent = `${progressValue} / ${questions.length}`;
+      progressBar.style.width = `${(progressValue / questions.length) * 100}%`;
+
+      if(profile.aluno || profile.professor || profile.disciplina){
+        userInfo.innerHTML = `
+          <span class="pill">Aluno: ${esc(profile.aluno || "—")}</span>
+          <span class="pill">Professor: ${esc(profile.professor || "—")}</span>
+          <span class="pill">Disciplina: ${esc(profile.disciplina || "—")}</span>
+        `;
+      } else {
+        userInfo.innerHTML = `
+          <span class="pill">Aluno: —</span>
+          <span class="pill">Professor: —</span>
+          <span class="pill">Disciplina: —</span>
+        `;
+      }
+    }
+
+    function renderIntro(msg = ""){
+      stage = "intro";
+      updateHeader();
+      screen.className = "screen introScreen";
+
+      screen.innerHTML = `
+        ${msg ? `<div class="alert">⚠️ ${esc(msg)}</div>` : ""}
+
+        <div class="hero">
+          <div class="heroCard">
+            <div class="badgeTop">📘 Modo Regra de Três</div>
+            <h2 class="heroTitle">Desafio de Regra de Três Simples</h2>
+            <p class="heroText">
+              Resolva situações do cotidiano envolvendo grandezas diretamente proporcionais e inversamente proporcionais,
+              com um layout moderno, ranking local e gráfico final de desempenho.
+            </p>
+
+            <div class="heroStats">
+              <div class="stat">
+                <strong>${questions.length}</strong>
+                <span>Questões</span>
+              </div>
+              <div class="stat">
+                <strong>4</strong>
+                <span>Alternativas por questão</span>
+              </div>
+              <div class="stat">
+                <strong>1</strong>
+                <span>Resposta correta</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sideCards">
+            <div class="sideCard">
+              <div class="sideHead">
+                <div class="iconBox">↔️</div>
+                <h3>Grandezas diretamente proporcionais</h3>
+              </div>
+              <p>Quando uma grandeza aumenta, a outra também aumenta na mesma razão.</p>
+            </div>
+
+            <div class="sideCard">
+              <div class="sideHead">
+                <div class="iconBox">🔄</div>
+                <h3>Grandezas inversamente proporcionais</h3>
+              </div>
+              <p>Quando uma grandeza aumenta, a outra diminui para manter o mesmo trabalho ou a mesma quantidade.</p>
+            </div>
+
+            <div class="sideCard">
+              <div class="sideHead">
+                <div class="iconBox">🏆</div>
+                <h3>Ranking salvo no dispositivo</h3>
+              </div>
+              <p>Os melhores resultados ficam registrados neste navegador para acompanhar o desempenho dos alunos.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mainCard">
+          <h2 class="titleMain">Identificação do aluno</h2>
+          <p class="subMain">Preencha os dados abaixo para iniciar o quiz.</p>
+
+          <div class="formGrid">
+            <div class="field">
+              <label>Nome do aluno</label>
+              <input id="aluno" placeholder="Ex.: Ana Souza" value="${esc(profile.aluno)}" />
+            </div>
+            <div class="field">
+              <label>Professor</label>
+              <input id="professor" placeholder="Ex.: Prof. Gilson" value="${esc(profile.professor)}" />
+            </div>
+            <div class="field">
+              <label>Disciplina</label>
+              <input id="disciplina" placeholder="Ex.: Matemática" value="${esc(profile.disciplina)}" />
+            </div>
+          </div>
+
+          <div class="chips">
+            <span class="chip">Regra de três simples</span>
+            <span class="chip">Diretamente proporcional</span>
+            <span class="chip">Inversamente proporcional</span>
+          </div>
+
+          <div class="playRow">
+            <div class="playHint">Clique em <b>Iniciar quiz</b> para começar.</div>
+            <button class="btn btnPrimary" onclick="startQuiz()">Iniciar quiz</button>
+          </div>
+        </div>
+
+        <div class="footer">© 2026 • Quiz criado pelo professor Gilson — Regra de Três Simples.</div>
+      `;
+    }
+
+    function startQuiz(){
+      const aluno = (document.getElementById("aluno")?.value || "").trim();
+      const professor = (document.getElementById("professor")?.value || "").trim();
+      const disciplina = (document.getElementById("disciplina")?.value || "").trim();
+
+      profile = { aluno, professor, disciplina };
+
+      if(!aluno || !professor || !disciplina){
+        renderIntro("Preencha todos os campos para iniciar o quiz.");
+        return;
+      }
+
+      current = 0;
+      answers = Array(questions.length).fill(null);
+      renderQuestion();
+    }
+
+    function renderQuestion(msg = ""){
+      stage = "quiz";
+      updateHeader();
+      screen.className = "screen";
+
+      const q = questions[current];
+      const selected = answers[current];
+
+      screen.innerHTML = `
+        ${msg ? `<div class="alert">⚠️ ${esc(msg)}</div>` : ""}
+
+        <div class="qCard">
+          <div class="qTop">
+            <span class="qTag">${esc(q.tag)}</span>
+            <span>Questão ${current + 1} de ${questions.length}</span>
+          </div>
+
+          <div class="question">${esc(q.q)}</div>
+          <div class="helper">Selecione uma alternativa.</div>
+
+          <div class="options">
+            ${q.options.map((opt, i) => `
+              <button class="option ${selected === i ? "selected" : ""}" onclick="pick(${i})">
+                <span class="letter">${letters[i]}</span>
+                <span class="optionText">${esc(opt)}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="actions">
+            <button class="btn btnGhost" onclick="back()" ${current === 0 ? "disabled" : ""}>Voltar</button>
+            <button class="btn btnPrimary" onclick="nextQuestion()">Confirmar resposta</button>
+          </div>
+        </div>
+
+        <div class="footer">© 2026 • Quiz criado pelo professor Gilson — Regra de Três Simples.</div>
+      `;
+    }
+
+    function pick(index){
+      answers[current] = index;
+      renderQuestion();
+    }
+
+    function back(){
+      if(current > 0){
+        current--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion(){
+      if(answers[current] === null){
+        renderQuestion("Responda a questão antes de avançar.");
+        return;
+      }
+
+      if(current < questions.length - 1){
+        current++;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function getScore(){
+      return answers.reduce((total, ans, i) => {
+        return total + (ans === questions[i].answer ? 1 : 0);
+      }, 0);
+    }
+
+    function getPercent(score){
+      return Math.round((score / questions.length) * 100);
+    }
+
+    function getPerformanceMessage(score){
+      const percent = getPercent(score);
+
+      if(percent === 100) return "Desempenho perfeito! Excelente domínio do conteúdo. 🏆";
+      if(percent >= 80) return "Ótimo desempenho! Você demonstrou muito domínio da regra de três. 🎉";
+      if(percent >= 60) return "Bom trabalho! Continue praticando para evoluir ainda mais. 💪";
+      if(percent >= 40) return "Você está no caminho certo, mas ainda vale reforçar alguns conceitos. 📘";
+      return "Continue estudando e tente novamente. A prática vai melhorar seu resultado. 🚀";
+    }
+
+    function saveRanking(score){
+      const item = {
+        aluno: profile.aluno,
+        professor: profile.professor,
+        score,
+        total: questions.length,
+        percent: getPercent(score),
+        date: new Date().toLocaleString("pt-BR")
+      };
+
+      let rank = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+      rank.push(item);
+
+      rank.sort((a,b) => {
+        if(b.score !== a.score) return b.score - a.score;
+        return b.percent - a.percent;
+      });
+
+      rank = rank.slice(0, 10);
+      localStorage.setItem(RANK_KEY, JSON.stringify(rank));
+    }
+
+    function renderRanking(){
+      const rank = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+      const rankList = document.getElementById("rankList");
+      if(!rankList) return;
+
+      if(rank.length === 0){
+        rankList.innerHTML = `<li><span>Nenhum resultado salvo ainda.</span><span>—</span></li>`;
+        return;
+      }
+
+      rankList.innerHTML = rank.map((item, index) => `
+        <li>
+          <span><strong>${index + 1}º</strong> ${esc(item.aluno)}</span>
+          <span>${item.score}/${item.total}</span>
+        </li>
+      `).join("");
+    }
+
+    function renderChart(correct, wrong){
+      const chartEl = document.getElementById("chart");
+      if(!chartEl || typeof ApexCharts === "undefined") return;
+
+      if(chart){
+        chart.destroy();
+        chart = null;
+      }
+
+      chart = new ApexCharts(chartEl, {
+        chart: {
+          type: "pie",
+          height: 320,
+          fontFamily: "Montserrat, Arial, sans-serif",
+          toolbar: { show:false }
+        },
+        series: [correct, wrong],
+        labels: ["Acertos", "Erros"],
+        colors: ["#7c3aed", "#f59e0b"],
+        legend: {
+          position: "bottom",
+          labels: {
+            colors: document.body.classList.contains("light") ? "#10203a" : "#eef4ff"
+          }
+        },
+        dataLabels: {
+          enabled: true,
+          style: {
+            fontSize: "14px",
+            fontWeight: 800
+          },
+          formatter: (val, opts) => `${opts.w.globals.labels[opts.seriesIndex]}: ${val.toFixed(1)}%`
+        },
+        stroke: {
+          width: 2,
+          colors: [document.body.classList.contains("light") ? "#ffffff" : "#0f172a"]
+        }
+      });
+
+      chart.render();
+    }
+
+    function renderResult(){
+      stage = "result";
+      updateHeader();
+
+      const score = getScore();
+      const wrong = questions.length - score;
+      const percent = getPercent(score);
+      saveRanking(score);
+
+      screen.className = "screen";
+      screen.innerHTML = `
+        <div class="resultGrid">
+          <div class="panel">
+            <h2>Resultado final</h2>
+            <div class="score">${score} / ${questions.length}</div>
+
+            <p class="muted">
+              <b>Aluno:</b> ${esc(profile.aluno)}<br>
+              <b>Professor:</b> ${esc(profile.professor)}<br>
+              <b>Disciplina:</b> ${esc(profile.disciplina)}
+            </p>
+
+            <p class="muted" style="margin-top:12px;">
+              ${esc(getPerformanceMessage(score))}
+            </p>
+
+            <div class="summaryGrid">
+              <div class="summaryItem">
+                <strong>${score}</strong>
+                <span>Acertos</span>
+              </div>
+              <div class="summaryItem">
+                <strong>${wrong}</strong>
+                <span>Erros</span>
+              </div>
+              <div class="summaryItem">
+                <strong>${percent}%</strong>
+                <span>Aproveitamento</span>
+              </div>
+              <div class="summaryItem">
+                <strong>${questions.length}</strong>
+                <span>Total de questões</span>
+              </div>
+            </div>
+
+            <div class="rankTitle">Ranking local</div>
+            <ul class="rankList" id="rankList"></ul>
+
+            <div class="actions">
+              <button class="btn btnGhost" onclick="restart()">Voltar ao início</button>
+              <button class="btn btnPrimary" onclick="redo()">Refazer quiz</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Desempenho</h2>
+            <div id="chart"></div>
+            <p class="muted" style="margin-top:10px;">
+              Visualização gráfica do seu desempenho no quiz.
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">© 2026 • Quiz criado pelo professor Gilson — Regra de Três Simples.</div>
+      `;
+
+      renderRanking();
+      renderChart(score, wrong);
+    }
+
+    function redo(){
+      current = 0;
+      answers = Array(questions.length).fill(null);
+      renderQuestion();
+    }
+
+    function restart(){
+      current = 0;
+      answers = Array(questions.length).fill(null);
+      renderIntro();
+    }
+
+    renderIntro();
+  </script>
+</body>
+</html>
